@@ -138,20 +138,20 @@
     },
     "... + upstream land + recent rain": {
       "roc_auc": {
-        "mean": 0.9067,
-        "std": 0.011
+        "mean": 0.9172,
+        "std": 0.0096
       },
       "pr_auc": {
-        "mean": 0.5167,
-        "std": 0.03
+        "mean": 0.5389,
+        "std": 0.0462
       },
       "recall": {
-        "mean": 0.9019,
-        "std": 0.0291
+        "mean": 0.9053,
+        "std": 0.018
       },
       "share_flagged": {
-        "mean": 0.3259,
-        "std": 0.0315
+        "mean": 0.2939,
+        "std": 0.0173
       },
       "regularised_chosen": {
         "mean": 1.0,
@@ -304,20 +304,20 @@
     },
     "... + upstream land + recent rain": {
       "roc_auc": {
-        "mean": 0.8614,
-        "std": 0.0292
+        "mean": 0.8762,
+        "std": 0.022
       },
       "pr_auc": {
-        "mean": 0.3784,
-        "std": 0.0846
+        "mean": 0.4162,
+        "std": 0.0801
       },
       "recall": {
-        "mean": 0.9044,
-        "std": 0.0359
+        "mean": 0.9009,
+        "std": 0.0313
       },
       "share_flagged": {
-        "mean": 0.432,
-        "std": 0.0646
+        "mean": 0.3841,
+        "std": 0.0524
       },
       "regularised_chosen": {
         "mean": 1.0,

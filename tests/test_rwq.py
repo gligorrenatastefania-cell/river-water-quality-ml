@@ -100,13 +100,24 @@ def test_rain_windows_exclude_the_sample_day():
 def test_upstream_shares_accumulate_down_the_river():
     import pyflwdir
     from affine import Affine
-    from rwq.upstream import upstream_shares
+    from rwq.upstream import upstream_features
     # two identical rows of three cells flowing east (D8 code 1) into an outlet (code 0)
     flw = pyflwdir.from_array(np.array([[1, 1, 0], [1, 1, 0]], np.uint8), ftype="d8",
                               transform=Affine(1, 0, 0, 0, -1, 2), latlon=True)
-    row = lambda *v: np.array([v, v], float)
-    counts = {"valid": row(10, 10, 10), "crop": row(10, 0, 0), "tree": row(0, 10, 10),
-              "grass": row(0, 0, 0), "built": row(0, 0, 0)}
-    out = upstream_shares(flw, flw.transform, counts, np.array([0, 0]), np.array([0, 2]))
+    landcover = np.array([[40, 10, 10], [40, 10, 10]], np.uint8)   # cropland at the head, forest below
+    out = upstream_features(flw, flw.transform, landcover, np.array([0, 0]), np.array([0, 2]))
     assert out.loc[0, "crop_upstream"] == pytest.approx(1.0)       # head cell sees only itself
     assert 0.3 < out.loc[1, "crop_upstream"] < 0.35                 # outlet sees all three cells
+    assert out.loc[1, "log10_upstream_km2"] > out.loc[0, "log10_upstream_km2"]
+
+
+def test_landcover_grid_places_tiles_on_the_30s_grid(tmp_path, monkeypatch):
+    from affine import Affine
+    from rwq import upstream
+    tile = np.full((upstream.TILE_PIX, upstream.TILE_PIX), 40, np.uint8)
+    tile[: upstream.TILE_PIX // 2] = 10                              # north half forest
+    np.save(tmp_path / "N45E024.npy", tile)
+    monkeypatch.setattr(upstream, "TILE_DIR", tmp_path)
+    transform = Affine(1 / 120, 0, 24, 0, -1 / 120, 48)              # window 45-48N, 24-27E
+    grid = upstream.landcover_grid((360, 360), transform, [(45, 24)])
+    assert (grid[:180] == 10).all() and (grid[180:] == 40).all()

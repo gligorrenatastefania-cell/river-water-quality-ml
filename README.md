@@ -17,15 +17,15 @@ was to see what happens with real monitoring data and a question that can actual
 
 | Test | Field probe only | Probe + season + location | + land cover nearby | **+ upstream land + rain** | Nearest stations, no measurements |
 |---|---|---|---|---|---|
-| A. New stations | 0.66 | 0.88 | 0.89 | **0.91** | 0.85 |
-| B. New regions (~200 km away) | 0.61 | 0.78 | 0.83 | **0.86** | 0.78 |
+| A. New stations | 0.66 | 0.88 | 0.89 | **0.92** | 0.85 |
+| B. New regions (~200 km away) | 0.61 | 0.78 | 0.83 | **0.88** | 0.78 |
 
 *ROC-AUC, mean of 5 folds: 0.5 is a coin flip, 1 is perfect.*
 
 | Share of samples sent to the lab to catch ~90% of high ones | Probe + season + location | + land cover nearby | **+ upstream land + rain** |
 |---|---|---|---|
-| A. New stations | 42% | 39% | **33%** |
-| B. New regions | 75% | 51% | **43%** |
+| A. New stations | 42% | 39% | **29%** |
+| B. New regions | 75% | 51% | **38%** |
 
 *The cut-off is fixed on training data before the test; the full model caught 90% of high samples on average in
 both tests.*
@@ -42,10 +42,10 @@ both tests.*
    rises from 0.78 to 0.83, now clearly ahead of the "nearest stations" baseline, and the lab load needed to
    catch 90% of high samples falls from 75% to 51%.
 4. **Following the river upstream and adding recent rain helps again.** The share of farmland, towns and forest
-   over the whole area that drains to the station, the size of that area, and the rain of the previous 1-30
-   days raise the score to 0.91 at new stations and 0.86 in new regions.
-5. **Useful as a lab screen.** At a new station, the full model sends a third of the samples (33%) to the lab and
-   still catches 90% of the high-nitrate ones; in an unmonitored region it needs 43%.
+   over the whole area that drains to the station (traced on a 1 km river network), the size of that area, and
+   the rain of the previous 1-30 days raise the score to 0.92 at new stations and 0.88 in new regions.
+5. **Useful as a lab screen.** At a new station, the full model sends fewer than a third of the samples (29%) to
+   the lab and still catches 90% of the high-nitrate ones; in an unmonitored region it needs 38%.
 6. **A station's own history is the best predictor, but it goes stale.** For 1,481 stations monitored before
    2013, a model using their past nitrate scored 0.92 on 2013-2023. With a cut-off set on 2011-2012 it caught
    84-91% of high samples up to 2020 while sending about 13-14% to the lab, but only 48% in 2021-2023.
@@ -105,11 +105,18 @@ to about 200 MB. `src/rwq/landcover.py` computes, for each station, the share of
 cropland, built-up land, open water and wetland within 3 km and 15 km. The result is committed as
 `data/processed/landcover.parquet` (1.8 MB).
 
-**Upstream land**: the river network comes from MERIT Hydro IHU at 5 arc-minutes (~10 km;
+**Upstream land**: the river network comes from MERIT Hydro IHU at 30 arc-seconds (~1 km;
 Eilander et al. 2021, [Zenodo 7936280](https://zenodo.org/records/7936280), ODC-BY). `src/rwq/upstream.py`
-summarises WorldCover onto the same grid and accumulates it down the network, so each station gets the share of
-cropland, built-up land, tree cover and grassland over its whole upstream area, plus the size of that area.
-Committed as `data/processed/upstream.parquet`.
+gives every 1 km cell the WorldCover class at its centre and accumulates the area of each class down the
+network, so each station gets the share of cropland, built-up land, tree cover and grassland over its whole
+upstream area, plus the size of that area. The global grid is processed in five continental windows to fit in
+memory. Committed as `data/processed/upstream.parquet`.
+
+*Check against reported catchments.* GRQA gives a catchment area for 10,781 of the stations. The computed
+upstream area is within a factor of 2 of it for 57% of them (72% for catchments under 100 km²). A first version
+with the 10 km network managed 37% (24% for small catchments), because a station on a small stream inherited the
+catchment of the big river in its cell. Moving to 1 km raised ROC-AUC by about 0.01 at new stations and 0.015
+in new regions.
 
 **Rain**: PERSIANN-CDR daily precipitation (0.25°, 60°S-60°N, NOAA Climate Data Record, public AWS bucket
 `noaa-cdr-precip-persiann-pds`). `src/rwq/rain.py` keeps only the station pixels and computes the rain of the
@@ -125,8 +132,9 @@ the station's normal 30-day rain, and how wet the last 30 days were compared wit
   change in coverage.
 - **Same-day matching only.** A probe reading taken a day apart from the nitrate sample is not used.
 - **Land cover is from one year (2021)**, while the samples span 1990-2023 and farming changed in that time.
-- **The river network is coarse (~10 km).** A station on a small stream inherits the upstream area of the largest
-  river in its grid cell. A finer network (MERIT Hydro at 1 km) would fix this at a much higher compute cost.
+- **Stations are placed on the 1 km river grid by their coordinates alone.** About 4 in 10 computed catchments
+  still differ from the reported one by more than a factor of 2, mostly where a station sits just beside a larger
+  river on the grid. Snapping with the reported catchment area, where it exists, would fix part of this.
 - **Rain grid is coarse (~25 km) and stops at 60° latitude**, so stations in Scandinavia, Alaska and northern
   Canada have no rain values.
 - The drop in screening performance in 2021-2023 has not been fully explained. It coincides with the change in
@@ -152,7 +160,7 @@ src/rwq/config.py          every constant that shapes the results (threshold, gr
 src/rwq/download.py        fetch GRQA from Zenodo
 src/rwq/build_dataset.py   raw files -> one clean table
 src/rwq/landcover.py       land cover around each station (ESA WorldCover)
-src/rwq/upstream.py        land cover of the whole upstream area (MERIT Hydro IHU + WorldCover)
+src/rwq/upstream.py        land cover of the whole upstream area (MERIT Hydro IHU 1 km + WorldCover)
 src/rwq/rain.py            rain before each sample (PERSIANN-CDR)
 src/rwq/features.py        label, season, station/region keys, station history
 src/rwq/evaluate.py        tests A, B and C -> results/metrics.json
