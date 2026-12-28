@@ -1,0 +1,244 @@
+{
+  "n_samples": 537969,
+  "n_stations": 23928,
+  "n_regions": 638,
+  "prevalence": 0.0635,
+  "A_new_stations": {
+    "field probe only": {
+      "roc_auc": {
+        "mean": 0.6611,
+        "std": 0.0135
+      },
+      "pr_auc": {
+        "mean": 0.1182,
+        "std": 0.0158
+      },
+      "recall": {
+        "mean": 0.9171,
+        "std": 0.0251
+      },
+      "share_flagged": {
+        "mean": 0.7879,
+        "std": 0.0275
+      }
+    },
+    "field probe + season": {
+      "roc_auc": {
+        "mean": 0.6792,
+        "std": 0.0141
+      },
+      "pr_auc": {
+        "mean": 0.1339,
+        "std": 0.0159
+      },
+      "recall": {
+        "mean": 0.9112,
+        "std": 0.0253
+      },
+      "share_flagged": {
+        "mean": 0.7652,
+        "std": 0.029
+      }
+    },
+    "location only": {
+      "roc_auc": {
+        "mean": 0.857,
+        "std": 0.0136
+      },
+      "pr_auc": {
+        "mean": 0.34,
+        "std": 0.0862
+      },
+      "recall": {
+        "mean": 0.9156,
+        "std": 0.0319
+      },
+      "share_flagged": {
+        "mean": 0.4777,
+        "std": 0.0671
+      }
+    },
+    "field probe + season + location": {
+      "roc_auc": {
+        "mean": 0.8778,
+        "std": 0.0073
+      },
+      "pr_auc": {
+        "mean": 0.4417,
+        "std": 0.0525
+      },
+      "recall": {
+        "mean": 0.9091,
+        "std": 0.0271
+      },
+      "share_flagged": {
+        "mean": 0.421,
+        "std": 0.0351
+      }
+    },
+    "nearest stations (no measurements)": {
+      "roc_auc": {
+        "mean": 0.8482,
+        "std": 0.0186
+      },
+      "pr_auc": {
+        "mean": 0.3406,
+        "std": 0.0574
+      }
+    }
+  },
+  "B_new_regions": {
+    "field probe only": {
+      "roc_auc": {
+        "mean": 0.6086,
+        "std": 0.0328
+      },
+      "pr_auc": {
+        "mean": 0.0919,
+        "std": 0.0297
+      },
+      "recall": {
+        "mean": 0.9256,
+        "std": 0.0457
+      },
+      "share_flagged": {
+        "mean": 0.8495,
+        "std": 0.0658
+      }
+    },
+    "field probe + season": {
+      "roc_auc": {
+        "mean": 0.6216,
+        "std": 0.0333
+      },
+      "pr_auc": {
+        "mean": 0.1005,
+        "std": 0.029
+      },
+      "recall": {
+        "mean": 0.9269,
+        "std": 0.0466
+      },
+      "share_flagged": {
+        "mean": 0.8456,
+        "std": 0.0653
+      }
+    },
+    "location only": {
+      "roc_auc": {
+        "mean": 0.7425,
+        "std": 0.0394
+      },
+      "pr_auc": {
+        "mean": 0.2256,
+        "std": 0.0429
+      },
+      "recall": {
+        "mean": 0.9479,
+        "std": 0.0306
+      },
+      "share_flagged": {
+        "mean": 0.8406,
+        "std": 0.0744
+      }
+    },
+    "field probe + season + location": {
+      "roc_auc": {
+        "mean": 0.7736,
+        "std": 0.0507
+      },
+      "pr_auc": {
+        "mean": 0.2668,
+        "std": 0.076
+      },
+      "recall": {
+        "mean": 0.9458,
+        "std": 0.0266
+      },
+      "share_flagged": {
+        "mean": 0.7505,
+        "std": 0.0717
+      }
+    },
+    "nearest stations (no measurements)": {
+      "roc_auc": {
+        "mean": 0.7754,
+        "std": 0.0202
+      },
+      "pr_auc": {
+        "mean": 0.2336,
+        "std": 0.0392
+      }
+    }
+  },
+  "C_future_years": {
+    "n_train": 225555,
+    "n_test": 57730,
+    "n_stations": 1481,
+    "prevalence_test": 0.0518,
+    "station history only": {
+      "roc_auc": 0.91,
+      "pr_auc": 0.3629,
+      "recall": 0.8595,
+      "share_flagged": 0.1741,
+      "screening_by_period": {
+        "2013-2016": {
+          "recall": 0.8921,
+          "share_flagged": 0.1638
+        },
+        "2017-2020": {
+          "recall": 0.9237,
+          "share_flagged": 0.1474
+        },
+        "2021-2023": {
+          "recall": 0.5284,
+          "share_flagged": 0.4609
+        }
+      }
+    },
+    "station history + field probe + season": {
+      "roc_auc": 0.9197,
+      "pr_auc": 0.4313,
+      "recall": 0.818,
+      "share_flagged": 0.1448,
+      "screening_by_period": {
+        "2013-2016": {
+          "recall": 0.841,
+          "share_flagged": 0.1391
+        },
+        "2017-2020": {
+          "recall": 0.9082,
+          "share_flagged": 0.1271
+        },
+        "2021-2023": {
+          "recall": 0.4806,
+          "share_flagged": 0.3225
+        }
+      }
+    },
+    "field probe + season + location": {
+      "roc_auc": 0.8731,
+      "pr_auc": 0.4372,
+      "recall": 0.8632,
+      "share_flagged": 0.3898,
+      "screening_by_period": {
+        "2013-2016": {
+          "recall": 0.8995,
+          "share_flagged": 0.3866
+        },
+        "2017-2020": {
+          "recall": 0.9056,
+          "share_flagged": 0.3593
+        },
+        "2021-2023": {
+          "recall": 0.5612,
+          "share_flagged": 0.6294
+        }
+      }
+    },
+    "rule: past share of high samples": {
+      "roc_auc": 0.8973,
+      "pr_auc": 0.4639
+    }
+  }
+}
