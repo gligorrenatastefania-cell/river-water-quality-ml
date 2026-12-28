@@ -5,11 +5,13 @@ export PYTHONPATH := src
 
 all: evaluate figures test
 
-# Only needed to rebuild data/processed/ from scratch (GRQA 1.2 GB + WorldCover ~200 MB downloads).
+# Only needed to rebuild data/processed/ from scratch (about 14 GB of downloads, ~30 minutes).
 data:
 	$(PY) -m rwq.download
 	$(PY) -m rwq.build_dataset
 	$(PY) -m rwq.landcover
+	$(PY) -m rwq.upstream
+	$(PY) -m rwq.rain
 
 evaluate:
 	$(PY) -m rwq.evaluate

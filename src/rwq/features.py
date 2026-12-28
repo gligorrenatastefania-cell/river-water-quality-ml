@@ -9,6 +9,8 @@ SEASON = ["month_sin", "month_cos"]
 LOCATION = ["lat", "lon"]
 HISTORY = ["hist_mean_log", "hist_sd_log", "hist_high_rate", "hist_n"]
 LAND_COVER = [f"{c}_{r}km" for r in (3, 15) for c in ("tree", "grass", "crop", "built", "water", "wetland")]
+UPSTREAM = ["tree_upstream", "grass_upstream", "crop_upstream", "built_upstream", "log10_upstream_km2"]
+RAIN = ["rain_1d", "rain_3d", "rain_7d", "rain_30d", "rain_normal_30d", "rain_30d_vs_normal"]
 
 FEATURE_SETS = {
     "field probe only": FIELD,
@@ -17,6 +19,7 @@ FEATURE_SETS = {
     "land cover only": LAND_COVER,
     "field probe + season + location": FIELD + SEASON + LOCATION,
     "field probe + season + location + land cover": FIELD + SEASON + LOCATION + LAND_COVER,
+    "... + upstream land + recent rain": FIELD + SEASON + LOCATION + LAND_COVER + UPSTREAM + RAIN,
 }
 
 
@@ -39,10 +42,19 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def load_dataset(samples_path, landcover_path) -> pd.DataFrame:
-    """Processed samples with features and the land cover around each station."""
+def load_dataset(samples_path, landcover_path, upstream_path=None, rain_path=None) -> pd.DataFrame:
+    """Processed samples with features, the land cover around and upstream of each station,
+    and the rain before each sample. Paths default to the files next to samples_path."""
+    from pathlib import Path
+    folder = Path(samples_path).parent
     df = add_features(pd.read_parquet(samples_path))
-    return df.join(pd.read_parquet(landcover_path), on="station").reset_index(drop=True)
+    df = df.join(pd.read_parquet(landcover_path), on="station")
+    df = df.join(pd.read_parquet(upstream_path or folder / "upstream.parquet"), on="station")
+    rain = pd.read_parquet(rain_path or folder / "rain.parquet")
+    rain["date"] = pd.to_datetime(rain["date"])
+    df["date"] = pd.to_datetime(df["date"])
+    df = df.merge(rain, on=["station", "date"], how="left", validate="many_to_one")
+    return df.reset_index(drop=True)
 
 
 def station_history(df: pd.DataFrame, last_year: int) -> pd.DataFrame:

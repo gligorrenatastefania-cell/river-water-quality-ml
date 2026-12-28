@@ -6,4 +6,5 @@ use them, in whole or in part, without prior written permission from the author.
 
 The processed data in data/processed/ is derived from the Global River Water Quality
 Archive (GRQA, Virro et al. 2021) and ESA WorldCover 2021 (Zanaga et al. 2022), both
-distributed under CC BY 4.0; that licence applies to it.
+CC BY 4.0, from MERIT Hydro IHU (Eilander et al. 2021, ODC-BY) and from PERSIANN-CDR
+(NOAA Climate Data Record); their terms apply to it.

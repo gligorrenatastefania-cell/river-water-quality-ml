@@ -2,8 +2,8 @@
 
 Nitrate in rivers comes mostly from farm fertiliser and sewage, and measuring it needs a laboratory analysis.
 Temperature, pH and dissolved oxygen, on the other hand, can be read on the spot with a cheap field probe.
-This project asks whether those cheap readings, together with where and when a sample was taken and what the
-land around the river is used for, can pick out
+This project asks whether those cheap readings, together with where and when a sample was taken, how the land
+around and upstream of the river is used, and how much it rained just before, can pick out
 the river samples that are likely to be **high in nitrate**, so that fewer samples need to go to the lab.
 
 It uses **537,969 real samples from 23,928 monitoring stations** (1990-2023) in the Global River Water Quality
@@ -15,19 +15,20 @@ was to see what happens with real monitoring data and a question that can actual
 
 ## Main findings
 
-| Test | Field probe only | Probe + season + location | **+ land cover** | Nearest stations, no measurements |
-|---|---|---|---|---|
-| A. New stations | 0.66 | 0.88 | **0.89** | 0.85 |
-| B. New regions (~200 km away) | 0.61 | 0.78 | **0.83** | 0.78 |
+| Test | Field probe only | Probe + season + location | + land cover nearby | **+ upstream land + rain** | Nearest stations, no measurements |
+|---|---|---|---|---|---|
+| A. New stations | 0.66 | 0.88 | 0.89 | **0.91** | 0.85 |
+| B. New regions (~200 km away) | 0.61 | 0.78 | 0.83 | **0.86** | 0.78 |
 
 *ROC-AUC, mean of 5 folds: 0.5 is a coin flip, 1 is perfect.*
 
-| Share of samples sent to the lab to catch ~90% of high ones | Probe + season + location | **+ land cover** |
-|---|---|---|
-| A. New stations | 42% | **39%** |
-| B. New regions | 75% | **51%** |
+| Share of samples sent to the lab to catch ~90% of high ones | Probe + season + location | + land cover nearby | **+ upstream land + rain** |
+|---|---|---|---|
+| A. New stations | 42% | 39% | **33%** |
+| B. New regions | 75% | 51% | **43%** |
 
-*The cut-off is fixed on training data before the test; it caught 91% of high samples on average in both tests.*
+*The cut-off is fixed on training data before the test; the full model caught 90% of high samples on average in
+both tests.*
 
 1. **The probe alone is a weak signal, even on real data.** Its score on new stations (0.66) is almost exactly
    what the Kaggle model reached. The one clear pattern is seasonal: high-nitrate samples come from colder,
@@ -40,12 +41,15 @@ was to see what happens with real monitoring data and a question that can actual
    *why* a place has high nitrate, so it also works in regions with no training stations: there the score
    rises from 0.78 to 0.83, now clearly ahead of the "nearest stations" baseline, and the lab load needed to
    catch 90% of high samples falls from 75% to 51%.
-4. **Useful as a lab screen inside a monitored area.** At a new station, the full model sends 39% of samples to
-   the lab and still catches 91% of the high-nitrate ones.
-5. **A station's own history is the best predictor, but it goes stale.** For 1,481 stations monitored before
+4. **Following the river upstream and adding recent rain helps again.** The share of farmland, towns and forest
+   over the whole area that drains to the station, the size of that area, and the rain of the previous 1-30
+   days raise the score to 0.91 at new stations and 0.86 in new regions.
+5. **Useful as a lab screen.** At a new station, the full model sends a third of the samples (33%) to the lab and
+   still catches 90% of the high-nitrate ones; in an unmonitored region it needs 43%.
+6. **A station's own history is the best predictor, but it goes stale.** For 1,481 stations monitored before
    2013, a model using their past nitrate scored 0.92 on 2013-2023. With a cut-off set on 2011-2012 it caught
    84-91% of high samples up to 2020 while sending about 13-14% to the lab, but only 48% in 2021-2023.
-6. **Tried and dropped: the nitrate of nearby stations as an extra input.** It raised ROC-AUC by about 0.01
+7. **Tried and dropped: the nitrate of nearby stations as an extra input.** It raised ROC-AUC by about 0.01
    but lowered PR-AUC, so it is not in the final model.
 
 ![ROC-AUC by test and feature set](results/accuracy.png)
@@ -74,7 +78,7 @@ recognises stations it has already seen. Every test here keeps whole groups apar
 Model: gradient-boosted trees (`HistGradientBoostingClassifier`), which handle missing oxygen-saturation values
 directly. Two settings are compared, the library default and a slower, more regularised one (bigger leaves);
 inside every training set, 20% of the training stations (or regions) are held out to choose the setting with the
-better PR-AUC. The regularised one won in every fold for the full model. The screening cut-off (catch at least 90% of high samples) is always chosen on training data: on
+better PR-AUC. The regularised one won in every fold for the models with land cover. The screening cut-off (catch at least 90% of high samples) is always chosen on training data: on
 held-out training stations for A and B, and on the latest training years (2011-2012) for C, because nitrate
 levels drift over time.
 
@@ -101,6 +105,18 @@ to about 200 MB. `src/rwq/landcover.py` computes, for each station, the share of
 cropland, built-up land, open water and wetland within 3 km and 15 km. The result is committed as
 `data/processed/landcover.parquet` (1.8 MB).
 
+**Upstream land**: the river network comes from MERIT Hydro IHU at 5 arc-minutes (~10 km;
+Eilander et al. 2021, [Zenodo 7936280](https://zenodo.org/records/7936280), ODC-BY). `src/rwq/upstream.py`
+summarises WorldCover onto the same grid and accumulates it down the network, so each station gets the share of
+cropland, built-up land, tree cover and grassland over its whole upstream area, plus the size of that area.
+Committed as `data/processed/upstream.parquet`.
+
+**Rain**: PERSIANN-CDR daily precipitation (0.25°, 60°S-60°N, NOAA Climate Data Record, public AWS bucket
+`noaa-cdr-precip-persiann-pds`). `src/rwq/rain.py` keeps only the station pixels and computes the rain of the
+1, 3, 7 and 30 days before each sample day (the sample day itself is left out, since the sampling time is unknown),
+the station's normal 30-day rain, and how wet the last 30 days were compared with normal. Committed as
+`data/processed/rain.parquet`.
+
 ## Limitations
 
 - **The sample mix is not a random sample of the world's rivers.** It is mostly the US and Europe, with some of
@@ -108,9 +124,11 @@ cropland, built-up land, open water and wetland within 3 km and 15 km. The resul
   The share of high samples by year ([yearly_share.png](results/yearly_share.png)) mixes real trends with this
   change in coverage.
 - **Same-day matching only.** A probe reading taken a day apart from the nitrate sample is not used.
-- **Land cover is a circle around the station, from one year (2021).** What matters is the land *upstream*, and
-  farming changed between 1990 and 2023. Using upstream catchments (for example HydroBASINS) and recent rainfall
-  are the obvious next steps.
+- **Land cover is from one year (2021)**, while the samples span 1990-2023 and farming changed in that time.
+- **The river network is coarse (~10 km).** A station on a small stream inherits the upstream area of the largest
+  river in its grid cell. A finer network (MERIT Hydro at 1 km) would fix this at a much higher compute cost.
+- **Rain grid is coarse (~25 km) and stops at 60° latitude**, so stations in Scandinavia, Alaska and northern
+  Canada have no rain values.
 - The drop in screening performance in 2021-2023 has not been fully explained. It coincides with the change in
   data sources, so part of it may be a reporting change rather than a change in the rivers.
 - This is a research and portfolio project, not a tool for real monitoring decisions.
@@ -121,11 +139,11 @@ cropland, built-up land, open water and wetland within 3 km and 15 km. The resul
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-make all         # evaluate (~15 min on 4 cores), figures, tests
+make all         # evaluate (~35 min on 4 cores), figures, tests
 ```
 
-`make data` rebuilds both processed tables from scratch (downloads 1.2 GB from Zenodo and ~200 MB of
-WorldCover tiles, about 10 minutes).
+`make data` rebuilds all processed tables from scratch (about 14 GB of downloads: GRQA, WorldCover tiles,
+the MERIT river network and 12,400 daily rain files, of which only the station pixels are kept; ~30 minutes).
 `notebooks/walkthrough.ipynb` explains the data and results step by step and re-runs one experiment in about a
 minute. All randomness is fixed (`RANDOM_STATE = 42`). Tested with Python 3.13.
 
@@ -134,6 +152,8 @@ src/rwq/config.py          every constant that shapes the results (threshold, gr
 src/rwq/download.py        fetch GRQA from Zenodo
 src/rwq/build_dataset.py   raw files -> one clean table
 src/rwq/landcover.py       land cover around each station (ESA WorldCover)
+src/rwq/upstream.py        land cover of the whole upstream area (MERIT Hydro IHU + WorldCover)
+src/rwq/rain.py            rain before each sample (PERSIANN-CDR)
 src/rwq/features.py        label, season, station/region keys, station history
 src/rwq/evaluate.py        tests A, B and C -> results/metrics.json
 src/rwq/figures.py         the figures above
@@ -152,4 +172,5 @@ tests/                     unit tests (run on every push by GitHub Actions)
 ## Licence
 
 Code, figures and text: all rights reserved (see [LICENSE](LICENSE)). The processed data are derived from GRQA
-and ESA WorldCover and remain under CC BY 4.0.
+and ESA WorldCover (CC BY 4.0), MERIT Hydro IHU (ODC-BY) and PERSIANN-CDR (NOAA open data), and keep those
+terms.

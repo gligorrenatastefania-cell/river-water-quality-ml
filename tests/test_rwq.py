@@ -83,3 +83,30 @@ def test_landcover_disc_reads_the_right_pixels():
     edge = disc_values(48.0, 25.5, 3, loader)          # half the disc lies in a tile with no data
     assert 0.4 < (edge == 0).mean() < 0.6
     assert class_shares(edge)["crop"] == 1.0           # no-data pixels are ignored
+
+
+def test_rain_windows_exclude_the_sample_day():
+    from rwq.rain import window_features
+    daily = np.zeros((40, 2))
+    daily[:, 0] = np.arange(40)           # station 0: day i has i mm of rain
+    daily[:, 1] = np.nan                  # station 1: outside the rain grid
+    f = window_features(daily, np.array([35, 35]), np.array([0, 1]))
+    assert f.loc[0, "rain_1d"] == 34                      # only the day before
+    assert f.loc[0, "rain_3d"] == 32 + 33 + 34
+    assert f.loc[0, "rain_30d"] == sum(range(5, 35))
+    assert f.loc[1].isna().all()
+
+
+def test_upstream_shares_accumulate_down_the_river():
+    import pyflwdir
+    from affine import Affine
+    from rwq.upstream import upstream_shares
+    # two identical rows of three cells flowing east (D8 code 1) into an outlet (code 0)
+    flw = pyflwdir.from_array(np.array([[1, 1, 0], [1, 1, 0]], np.uint8), ftype="d8",
+                              transform=Affine(1, 0, 0, 0, -1, 2), latlon=True)
+    row = lambda *v: np.array([v, v], float)
+    counts = {"valid": row(10, 10, 10), "crop": row(10, 0, 0), "tree": row(0, 10, 10),
+              "grass": row(0, 0, 0), "built": row(0, 0, 0)}
+    out = upstream_shares(flw, flw.transform, counts, np.array([0, 0]), np.array([0, 2]))
+    assert out.loc[0, "crop_upstream"] == pytest.approx(1.0)       # head cell sees only itself
+    assert 0.3 < out.loc[1, "crop_upstream"] < 0.35                 # outlet sees all three cells

@@ -36,18 +36,21 @@ def tile_origin(lat, lon):
     return (np.floor(np.asarray(lat) / 3) * 3).astype(int), (np.floor(np.asarray(lon) / 3) * 3).astype(int)
 
 
-def fetch_tile(origin) -> None:
+def fetch_tile(origin, tile_dir=TILE_DIR, n_pix=N_PIX) -> None:
+    """Read one 3 x 3 degree WorldCover tile at n_pix x n_pix pixels (nearest pixel) and cache it."""
     import rasterio
     from rasterio.enums import Resampling
-    path = TILE_DIR / f"{tile_name(*origin)}.npy"
+    path = tile_dir / f"{tile_name(*origin)}.npy"
     if path.exists():
         return
     try:
         with rasterio.open(URL.format(tile_name(*origin))) as r:
-            arr = r.read(1, out_shape=(N_PIX, N_PIX), resampling=Resampling.nearest)
+            arr = r.read(1, out_shape=(n_pix, n_pix), resampling=Resampling.nearest)
     except rasterio.errors.RasterioIOError:
-        arr = np.full((N_PIX, N_PIX), WATER, np.uint8)   # WorldCover has no tile over open sea
-    np.save(path, arr.astype(np.uint8))
+        arr = np.full((n_pix, n_pix), WATER, np.uint8)   # WorldCover has no tile over open sea
+    tmp = path.with_suffix(".tmp.npy")
+    np.save(tmp, arr.astype(np.uint8))
+    tmp.rename(path)                                       # never leave a half-written tile
 
 
 @lru_cache(maxsize=64)

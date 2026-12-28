@@ -25,8 +25,8 @@ plt.rcParams.update({
 def accuracy_bars(metrics: dict, path) -> None:
     order = ["field probe only", "field probe + season", "location only", "land cover only",
              "field probe + season + location", "field probe + season + location + land cover",
-             "nearest stations (no measurements)"]
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
+             "... + upstream land + recent rain", "nearest stations (no measurements)"]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), sharey=True)
     for ax, key, title in [(axes[0], "A_new_stations", "A. Stations the model has never seen"),
                            (axes[1], "B_new_regions", "B. Regions (~200 km) the model has never seen")]:
         vals = [metrics[key][k]["roc_auc"]["mean"] for k in order]
@@ -52,14 +52,15 @@ def screening_curves(oof: pd.DataFrame, path) -> None:
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
     y = oof["high"].to_numpy()
     for name, color in [("field probe + season", ORANGE), ("location only", AQUA),
-                        ("field probe + season + location + land cover", BLUE)]:
+                        ("... + upstream land + recent rain", BLUE)]:
         s = oof[name].to_numpy()
         order = np.argsort(-s)
         caught = np.cumsum(y[order]) / y.sum()
         sent = np.arange(1, len(s) + 1) / len(s)
         (line,) = ax.plot(sent * 100, caught * 100, color=color, linewidth=2)
         i = np.searchsorted(caught, 0.9)
-        line.set_label(f"{name}: {sent[i]:.0%}")
+        label = "full model (location, land cover, upstream, rain)" if name.startswith("...") else name
+        line.set_label(f"{label}: {sent[i]:.0%}")
     ax.legend(title="Share of samples sent to the lab to catch 90%", frameon=False, loc="lower right", fontsize=9)
     ax.plot([0, 100], [0, 100], color=GRAY, linewidth=1, linestyle="--")
     ax.axhline(90, color=GRID, linewidth=1)
