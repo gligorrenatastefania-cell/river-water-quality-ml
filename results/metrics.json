@@ -6,74 +6,134 @@
   "A_new_stations": {
     "field probe only": {
       "roc_auc": {
-        "mean": 0.6611,
-        "std": 0.0135
+        "mean": 0.6634,
+        "std": 0.0133
       },
       "pr_auc": {
-        "mean": 0.1182,
-        "std": 0.0158
+        "mean": 0.1189,
+        "std": 0.0165
       },
       "recall": {
-        "mean": 0.9171,
-        "std": 0.0251
+        "mean": 0.9159,
+        "std": 0.0243
       },
       "share_flagged": {
-        "mean": 0.7879,
-        "std": 0.0275
+        "mean": 0.7791,
+        "std": 0.0291
+      },
+      "regularised_chosen": {
+        "mean": 0.8,
+        "std": 0.4
       }
     },
     "field probe + season": {
       "roc_auc": {
-        "mean": 0.6792,
-        "std": 0.0141
+        "mean": 0.6813,
+        "std": 0.0112
       },
       "pr_auc": {
-        "mean": 0.1339,
-        "std": 0.0159
+        "mean": 0.1346,
+        "std": 0.0152
       },
       "recall": {
-        "mean": 0.9112,
-        "std": 0.0253
+        "mean": 0.9109,
+        "std": 0.0242
       },
       "share_flagged": {
-        "mean": 0.7652,
-        "std": 0.029
+        "mean": 0.7623,
+        "std": 0.028
+      },
+      "regularised_chosen": {
+        "mean": 0.6,
+        "std": 0.4899
       }
     },
     "location only": {
       "roc_auc": {
-        "mean": 0.857,
-        "std": 0.0136
+        "mean": 0.855,
+        "std": 0.0119
       },
       "pr_auc": {
-        "mean": 0.34,
-        "std": 0.0862
+        "mean": 0.3545,
+        "std": 0.0541
       },
       "recall": {
-        "mean": 0.9156,
-        "std": 0.0319
+        "mean": 0.9031,
+        "std": 0.0289
       },
       "share_flagged": {
-        "mean": 0.4777,
-        "std": 0.0671
+        "mean": 0.4501,
+        "std": 0.0523
+      },
+      "regularised_chosen": {
+        "mean": 0.6,
+        "std": 0.4899
+      }
+    },
+    "land cover only": {
+      "roc_auc": {
+        "mean": 0.8249,
+        "std": 0.0201
+      },
+      "pr_auc": {
+        "mean": 0.2665,
+        "std": 0.0363
+      },
+      "recall": {
+        "mean": 0.923,
+        "std": 0.0331
+      },
+      "share_flagged": {
+        "mean": 0.54,
+        "std": 0.0832
+      },
+      "regularised_chosen": {
+        "mean": 0.8,
+        "std": 0.4
       }
     },
     "field probe + season + location": {
       "roc_auc": {
-        "mean": 0.8778,
-        "std": 0.0073
+        "mean": 0.8792,
+        "std": 0.0085
       },
       "pr_auc": {
-        "mean": 0.4417,
-        "std": 0.0525
+        "mean": 0.448,
+        "std": 0.048
       },
       "recall": {
-        "mean": 0.9091,
+        "mean": 0.9103,
         "std": 0.0271
       },
       "share_flagged": {
-        "mean": 0.421,
-        "std": 0.0351
+        "mean": 0.418,
+        "std": 0.0313
+      },
+      "regularised_chosen": {
+        "mean": 0.6,
+        "std": 0.4899
+      }
+    },
+    "field probe + season + location + land cover": {
+      "roc_auc": {
+        "mean": 0.8903,
+        "std": 0.013
+      },
+      "pr_auc": {
+        "mean": 0.4704,
+        "std": 0.0478
+      },
+      "recall": {
+        "mean": 0.9122,
+        "std": 0.0198
+      },
+      "share_flagged": {
+        "mean": 0.392,
+        "std": 0.0316
+      },
+      "regularised_chosen": {
+        "mean": 1.0,
+        "std": 0.0
       }
     },
     "nearest stations (no measurements)": {
@@ -90,74 +150,134 @@
   "B_new_regions": {
     "field probe only": {
       "roc_auc": {
-        "mean": 0.6086,
-        "std": 0.0328
+        "mean": 0.6082,
+        "std": 0.0333
       },
       "pr_auc": {
-        "mean": 0.0919,
+        "mean": 0.0918,
         "std": 0.0297
       },
       "recall": {
-        "mean": 0.9256,
-        "std": 0.0457
+        "mean": 0.9215,
+        "std": 0.052
       },
       "share_flagged": {
-        "mean": 0.8495,
-        "std": 0.0658
+        "mean": 0.8454,
+        "std": 0.0707
+      },
+      "regularised_chosen": {
+        "mean": 0.2,
+        "std": 0.4
       }
     },
     "field probe + season": {
       "roc_auc": {
-        "mean": 0.6216,
-        "std": 0.0333
+        "mean": 0.622,
+        "std": 0.0327
       },
       "pr_auc": {
-        "mean": 0.1005,
-        "std": 0.029
+        "mean": 0.1009,
+        "std": 0.0293
       },
       "recall": {
-        "mean": 0.9269,
-        "std": 0.0466
+        "mean": 0.9268,
+        "std": 0.0484
       },
       "share_flagged": {
-        "mean": 0.8456,
-        "std": 0.0653
+        "mean": 0.8445,
+        "std": 0.0663
+      },
+      "regularised_chosen": {
+        "mean": 0.4,
+        "std": 0.4899
       }
     },
     "location only": {
       "roc_auc": {
-        "mean": 0.7425,
-        "std": 0.0394
+        "mean": 0.7433,
+        "std": 0.044
       },
       "pr_auc": {
-        "mean": 0.2256,
-        "std": 0.0429
+        "mean": 0.2267,
+        "std": 0.0507
       },
       "recall": {
-        "mean": 0.9479,
-        "std": 0.0306
+        "mean": 0.9473,
+        "std": 0.0427
       },
       "share_flagged": {
-        "mean": 0.8406,
-        "std": 0.0744
+        "mean": 0.8231,
+        "std": 0.0834
+      },
+      "regularised_chosen": {
+        "mean": 0.8,
+        "std": 0.4
+      }
+    },
+    "land cover only": {
+      "roc_auc": {
+        "mean": 0.7728,
+        "std": 0.0359
+      },
+      "pr_auc": {
+        "mean": 0.1942,
+        "std": 0.0502
+      },
+      "recall": {
+        "mean": 0.9131,
+        "std": 0.0232
+      },
+      "share_flagged": {
+        "mean": 0.6047,
+        "std": 0.0674
+      },
+      "regularised_chosen": {
+        "mean": 0.8,
+        "std": 0.4
       }
     },
     "field probe + season + location": {
       "roc_auc": {
-        "mean": 0.7736,
-        "std": 0.0507
+        "mean": 0.777,
+        "std": 0.0521
       },
       "pr_auc": {
-        "mean": 0.2668,
-        "std": 0.076
+        "mean": 0.2777,
+        "std": 0.0699
       },
       "recall": {
-        "mean": 0.9458,
-        "std": 0.0266
+        "mean": 0.9428,
+        "std": 0.0343
       },
       "share_flagged": {
-        "mean": 0.7505,
-        "std": 0.0717
+        "mean": 0.7508,
+        "std": 0.0828
+      },
+      "regularised_chosen": {
+        "mean": 0.8,
+        "std": 0.4
+      }
+    },
+    "field probe + season + location + land cover": {
+      "roc_auc": {
+        "mean": 0.8346,
+        "std": 0.0426
+      },
+      "pr_auc": {
+        "mean": 0.3489,
+        "std": 0.0954
+      },
+      "recall": {
+        "mean": 0.9139,
+        "std": 0.0376
+      },
+      "share_flagged": {
+        "mean": 0.5138,
+        "std": 0.0613
+      },
+      "regularised_chosen": {
+        "mean": 1.0,
+        "std": 0.0
       }
     },
     "nearest stations (no measurements)": {

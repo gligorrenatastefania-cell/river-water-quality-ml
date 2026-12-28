@@ -70,3 +70,16 @@ def test_build_joins_same_day_and_drops_duplicates_and_bad_values(tmp_path):
     assert len(out) == 1                       # duplicate merged, impossible temperature dropped
     assert out.loc[0, "source"] == "GEMSTAT"   # alphabetical preference among duplicates
     assert out.loc[0, "temp"] == 5.0 and np.isnan(out.loc[0, "oxygen_sat"])
+
+
+def test_landcover_disc_reads_the_right_pixels():
+    from rwq.landcover import N_PIX, class_shares, disc_values
+    tile = np.full((N_PIX, N_PIX), 10, np.uint8)       # all forest
+    tile[: N_PIX // 2, :] = 40                          # northern half of the tile is cropland
+    loader = lambda a, b: tile if (a, b) == (45, 24) else None
+    north = class_shares(disc_values(47.5, 25.5, 3, loader))
+    south = class_shares(disc_values(45.5, 25.5, 3, loader))
+    assert north["crop"] == 1.0 and south["tree"] == 1.0
+    edge = disc_values(48.0, 25.5, 3, loader)          # half the disc lies in a tile with no data
+    assert 0.4 < (edge == 0).mean() < 0.6
+    assert class_shares(edge)["crop"] == 1.0           # no-data pixels are ignored

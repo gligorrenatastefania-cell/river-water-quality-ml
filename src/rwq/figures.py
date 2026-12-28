@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 
 from .config import PROCESSED, RESULTS_DIR, THRESHOLD_NO3N
-from .features import add_features
+from .features import load_dataset
+from .landcover import LANDCOVER
 
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 GRAY, TEXT, TEXT2, GRID = "#9c9c9c", "#191919", "#666666", "#e6e6e6"
@@ -22,14 +23,15 @@ plt.rcParams.update({
 
 
 def accuracy_bars(metrics: dict, path) -> None:
-    order = ["field probe only", "field probe + season", "location only",
-             "field probe + season + location", "nearest stations (no measurements)"]
-    fig, axes = plt.subplots(1, 2, figsize=(11, 3.6), sharey=True)
+    order = ["field probe only", "field probe + season", "location only", "land cover only",
+             "field probe + season + location", "field probe + season + location + land cover",
+             "nearest stations (no measurements)"]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
     for ax, key, title in [(axes[0], "A_new_stations", "A. Stations the model has never seen"),
                            (axes[1], "B_new_regions", "B. Regions (~200 km) the model has never seen")]:
         vals = [metrics[key][k]["roc_auc"]["mean"] for k in order]
         errs = [metrics[key][k]["roc_auc"]["std"] for k in order]
-        colors = [BLUE] * 4 + [GRAY]
+        colors = [BLUE] * (len(order) - 1) + [GRAY]
         y = np.arange(len(order))[::-1]
         ax.barh(y, np.array(vals) - 0.5, left=0.5, height=0.55, color=colors, xerr=errs,
                 error_kw={"ecolor": TEXT2, "elinewidth": 1, "capsize": 2})
@@ -50,15 +52,15 @@ def screening_curves(oof: pd.DataFrame, path) -> None:
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
     y = oof["high"].to_numpy()
     for name, color in [("field probe + season", ORANGE), ("location only", AQUA),
-                        ("field probe + season + location", BLUE)]:
+                        ("field probe + season + location + land cover", BLUE)]:
         s = oof[name].to_numpy()
         order = np.argsort(-s)
         caught = np.cumsum(y[order]) / y.sum()
         sent = np.arange(1, len(s) + 1) / len(s)
         (line,) = ax.plot(sent * 100, caught * 100, color=color, linewidth=2)
         i = np.searchsorted(caught, 0.9)
-        line.set_label(f"{name}: {sent[i]:.0%} of samples")
-    ax.legend(title="Lab tests needed to catch 90%", frameon=False, loc="lower right", fontsize=9)
+        line.set_label(f"{name}: {sent[i]:.0%}")
+    ax.legend(title="Share of samples sent to the lab to catch 90%", frameon=False, loc="lower right", fontsize=9)
     ax.plot([0, 100], [0, 100], color=GRAY, linewidth=1, linestyle="--")
     ax.axhline(90, color=GRID, linewidth=1)
     ax.set_xlabel("Samples sent to the lab (%), highest-risk first")
@@ -105,7 +107,7 @@ def yearly_share(df: pd.DataFrame, path) -> None:
 
 def main() -> None:
     metrics = json.loads((RESULTS_DIR / "metrics.json").read_text())
-    df = add_features(pd.read_parquet(PROCESSED))
+    df = load_dataset(PROCESSED, LANDCOVER)
     oof = pd.read_parquet(RESULTS_DIR / "oof_new_stations.parquet")
     accuracy_bars(metrics, RESULTS_DIR / "accuracy.png")
     screening_curves(oof, RESULTS_DIR / "screening.png")

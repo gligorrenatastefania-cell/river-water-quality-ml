@@ -5,10 +5,11 @@ export PYTHONPATH := src
 
 all: evaluate figures test
 
-# Only needed to rebuild data/processed/samples.parquet from the raw archive (1.2 GB download).
+# Only needed to rebuild data/processed/ from scratch (GRQA 1.2 GB + WorldCover ~200 MB downloads).
 data:
 	$(PY) -m rwq.download
 	$(PY) -m rwq.build_dataset
+	$(PY) -m rwq.landcover
 
 evaluate:
 	$(PY) -m rwq.evaluate

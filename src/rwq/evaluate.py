@@ -21,12 +21,22 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.neighbors import KNeighborsRegressor
 
 from .config import N_FOLDS, PROCESSED, RANDOM_STATE, RESULTS_DIR, TARGET_RECALL, TIME_SPLIT_YEAR
-from .features import FEATURE_SETS, FIELD, HISTORY, LOCATION, SEASON, add_features, station_history
+from .features import FEATURE_SETS, FIELD, HISTORY, LOCATION, SEASON, load_dataset, station_history
+from .landcover import LANDCOVER
 
 
-def make_model() -> HistGradientBoostingClassifier:
+# Two settings for the boosted trees: the library default, and a slower, more regularised one
+# (bigger leaves) that generalises better to places the model has not seen. Which one is used
+# is decided separately in every training set, on held-out training stations (never on test data).
+MODEL_SETTINGS = {
+    "default": dict(max_iter=300, learning_rate=0.1),
+    "regularised": dict(max_iter=600, learning_rate=0.05, min_samples_leaf=500, l2_regularization=1.0),
+}
+
+
+def make_model(setting: str = "default") -> HistGradientBoostingClassifier:
     return HistGradientBoostingClassifier(
-        max_iter=300, learning_rate=0.1, early_stopping=False, random_state=RANDOM_STATE)
+        early_stopping=False, random_state=RANDOM_STATE, **MODEL_SETTINGS[setting])
 
 
 def neighbour_score(train: pd.DataFrame, test: pd.DataFrame, k: int = 10) -> np.ndarray:
@@ -52,13 +62,21 @@ def screening(y: np.ndarray, score: np.ndarray, cutoff: float) -> dict:
 
 
 def fit_with_cutoff(train: pd.DataFrame, features: list, group_col: str):
-    """Fit on 80% of the training groups, set the screening cut-off on the other 20%,
-    then refit on all training rows (the cut-off is never set on test data)."""
+    """Hold out 20% of the training groups. On them, pick the model setting with the best
+    PR-AUC and set the screening cut-off; then refit that setting on all training rows.
+    Nothing here ever looks at the test data."""
     inner = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=RANDOM_STATE)
     a, b = next(inner.split(train, groups=train[group_col]))
-    m = make_model().fit(train.iloc[a][features], train.iloc[a]["high"])
-    cutoff = recall_cutoff(train.iloc[b]["high"].to_numpy(), m.predict_proba(train.iloc[b][features])[:, 1])
-    return make_model().fit(train[features], train["high"]), cutoff
+    y_b = train.iloc[b]["high"].to_numpy()
+    best = None
+    for setting in MODEL_SETTINGS:
+        m = make_model(setting).fit(train.iloc[a][features], train.iloc[a]["high"])
+        p = m.predict_proba(train.iloc[b][features])[:, 1]
+        score = average_precision_score(y_b, p)
+        if best is None or score > best[0]:
+            best = (score, setting, recall_cutoff(y_b, p))
+    _, setting, cutoff = best
+    return make_model(setting).fit(train[features], train["high"]), cutoff, setting
 
 
 def summarise(rows: list) -> dict:
@@ -73,10 +91,10 @@ def grouped_cv(df: pd.DataFrame, group_col: str, oof: pd.DataFrame | None = None
         train, test = df.iloc[tr], df.iloc[te]
         y = test["high"].to_numpy()
         for name, feats in FEATURE_SETS.items():
-            model, cutoff = fit_with_cutoff(train, feats, group_col)
+            model, cutoff, setting = fit_with_cutoff(train, feats, group_col)
             p = model.predict_proba(test[feats])[:, 1]
             results[name].append({"roc_auc": roc_auc_score(y, p), "pr_auc": average_precision_score(y, p),
-                                  **screening(y, p, cutoff)})
+                                  **screening(y, p, cutoff), "regularised_chosen": setting == "regularised"})
             if oof is not None:
                 oof.loc[test.index, name] = p
         p = neighbour_score(train, test)
@@ -125,7 +143,7 @@ def future_years(df: pd.DataFrame, min_history: int = 5) -> dict:
 
 
 def main() -> None:
-    df = add_features(pd.read_parquet(PROCESSED)).reset_index(drop=True)
+    df = load_dataset(PROCESSED, LANDCOVER)
     RESULTS_DIR.mkdir(exist_ok=True)
     summary = {
         "n_samples": int(len(df)), "n_stations": int(df["station"].nunique()),
