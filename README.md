@@ -58,6 +58,42 @@ both tests.*
 
 ![Share of high-nitrate samples per station](results/station_map.png)
 
+## Comparisons for the write-up
+
+`src/rwq/comparisons.py` (`make compare`, ~15 min) scores the full model in three more ways. Results are in
+[results/comparisons.json](results/comparisons.json).
+
+**A random split flatters the model.** The same full model scores ROC-AUC 0.96 when samples are split at random
+(so the same stations sit in training and test), 0.92 on new stations and 0.88 in new regions. The lab share needed
+to catch 90% of high samples goes from 15% to 28% to 37%. Most published nitrate models report random or station
+splits, so their numbers are not comparable with the region test here.
+
+| Model, same features and folds | New stations | New regions |
+|---|---|---|
+| Gradient-boosted trees (this project) | **0.92** | **0.88** |
+| Random forest (as in the US-wide model of Shen et al. 2020) | 0.91 | 0.85 |
+| Logistic regression | 0.80 | 0.78 |
+
+**What the model relies on in unseen regions.** Shuffling one block of inputs at a time on the test folds shows how
+much ROC-AUC each block carries:
+
+![Importance by block](results/importance.png)
+
+The land upstream of the station matters most, then the land around it. The cheap field probe and the recent rain add
+a little each.
+
+**Where it works.** From the region-grouped out-of-fold predictions:
+
+| Region | Stations | Share high | ROC-AUC | Lab share for 90% |
+|---|---|---|---|---|
+| USA and Canada | 11,638 | 5.3% | 0.91 | 30% |
+| Europe | 9,723 | 9.1% | 0.85 | 44% |
+| Latin America | 2,121 | 1.4% | 0.79 | 53% |
+| South Asia | 439 | 6.8% | 0.76 | 78% |
+
+It works best where there is most training data. In South Asia, with few stations and very different farming, the
+screen saves little.
+
 ## What "high nitrate" means here
 
 Above **25 mg/L nitrate**, the "watch" level of the EU Nitrates Directive (the drinking-water limit is 50 mg/L).
@@ -165,6 +201,7 @@ src/rwq/rain.py            rain before each sample (PERSIANN-CDR)
 src/rwq/features.py        label, season, station/region keys, station history
 src/rwq/evaluate.py        tests A, B and C -> results/metrics.json
 src/rwq/figures.py         the figures above
+src/rwq/comparisons.py     random vs grouped splits, other model families, importance, results by region
 tests/                     unit tests (run on every push by GitHub Actions)
 ```
 

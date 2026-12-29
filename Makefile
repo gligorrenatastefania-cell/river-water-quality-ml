@@ -1,7 +1,7 @@
 PY ?= python
 export PYTHONPATH := src
 
-.PHONY: all data evaluate figures test
+.PHONY: all data evaluate figures compare test
 
 all: evaluate figures test
 
@@ -18,6 +18,9 @@ evaluate:
 
 figures:
 	$(PY) -m rwq.figures
+
+compare:
+	$(PY) -m rwq.comparisons
 
 test:
 	$(PY) -m pytest -q tests

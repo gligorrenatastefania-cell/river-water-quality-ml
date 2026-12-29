@@ -1,0 +1,105 @@
+{
+  "split_and_model": {
+    "random 5-fold (same stations in train and test)": {
+      "gradient-boosted trees": {
+        "roc_auc": 0.9633,
+        "pr_auc": 0.7269,
+        "lab_share_for_90pct": 0.1479
+      }
+    },
+    "new stations": {
+      "gradient-boosted trees": {
+        "roc_auc": 0.9175,
+        "pr_auc": 0.5409,
+        "lab_share_for_90pct": 0.2801
+      },
+      "random forest": {
+        "roc_auc": 0.9064,
+        "pr_auc": 0.5087,
+        "lab_share_for_90pct": 0.3228
+      },
+      "logistic regression": {
+        "roc_auc": 0.8046,
+        "pr_auc": 0.2403,
+        "lab_share_for_90pct": 0.557
+      }
+    },
+    "new regions": {
+      "gradient-boosted trees": {
+        "roc_auc": 0.8779,
+        "pr_auc": 0.4116,
+        "lab_share_for_90pct": 0.3716
+      },
+      "random forest": {
+        "roc_auc": 0.8542,
+        "pr_auc": 0.3598,
+        "lab_share_for_90pct": 0.4202
+      },
+      "logistic regression": {
+        "roc_auc": 0.7829,
+        "pr_auc": 0.2063,
+        "lab_share_for_90pct": 0.5983
+      }
+    }
+  },
+  "importance_new_regions": {
+    "field probe": {
+      "mean_auc_loss": 0.021,
+      "std": 0.0061
+    },
+    "season": {
+      "mean_auc_loss": 0.0101,
+      "std": 0.0027
+    },
+    "location": {
+      "mean_auc_loss": 0.039,
+      "std": 0.0061
+    },
+    "land cover nearby": {
+      "mean_auc_loss": 0.0875,
+      "std": 0.007
+    },
+    "upstream land": {
+      "mean_auc_loss": 0.1452,
+      "std": 0.0177
+    },
+    "recent rain": {
+      "mean_auc_loss": 0.018,
+      "std": 0.003
+    }
+  },
+  "by_continent_new_regions": {
+    "Europe": {
+      "samples": 203935,
+      "stations": 9723,
+      "share_high": 0.0909,
+      "roc_auc": 0.8485,
+      "pr_auc": 0.3861,
+      "lab_share_for_90pct": 0.4384
+    },
+    "Latin America": {
+      "samples": 65144,
+      "stations": 2121,
+      "share_high": 0.0139,
+      "roc_auc": 0.792,
+      "pr_auc": 0.0721,
+      "lab_share_for_90pct": 0.5315
+    },
+    "South Asia": {
+      "samples": 38752,
+      "stations": 439,
+      "share_high": 0.0679,
+      "roc_auc": 0.7632,
+      "pr_auc": 0.2983,
+      "lab_share_for_90pct": 0.7787
+    },
+    "USA and Canada": {
+      "samples": 230117,
+      "stations": 11638,
+      "share_high": 0.0525,
+      "roc_auc": 0.908,
+      "pr_auc": 0.4874,
+      "lab_share_for_90pct": 0.3022
+    }
+  }
+}

@@ -121,3 +121,12 @@ def test_landcover_grid_places_tiles_on_the_30s_grid(tmp_path, monkeypatch):
     transform = Affine(1 / 120, 0, 24, 0, -1 / 120, 48)              # window 45-48N, 24-27E
     grid = upstream.landcover_grid((360, 360), transform, [(45, 24)])
     assert (grid[:180] == 10).all() and (grid[180:] == 40).all()
+
+
+def test_lab_share_at_recall():
+    from rwq.comparisons import continent, lab_share_at_recall
+    y = np.array([1, 1, 0, 0, 0, 0, 0, 0, 0, 1])
+    p = np.array([.9, .8, .7, .1, .1, .1, .1, .1, .1, .6])
+    assert lab_share_at_recall(y, p, 0.9) == pytest.approx(0.4)    # top 4 contain all 3 positives
+    c = continent(pd.Series([45.0, 48.0, 20.0, 25.0]), pd.Series([25.0, -100.0, -100.0, 80.0]))
+    assert list(c) == ["Europe", "USA and Canada", "Latin America", "South Asia"]
