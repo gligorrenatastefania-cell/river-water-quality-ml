@@ -6,6 +6,7 @@ authors:
     given-names: Renata
 version: 1.0.0
 date-released: 2026-12-29
+doi: 10.5281/zenodo.25745454
 repository-code: "https://github.com/gligorrenatastefania-cell/river-water-quality-ml"
 license: LicenseRef-All-rights-reserved
 keywords:

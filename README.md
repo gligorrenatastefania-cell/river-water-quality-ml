@@ -1,5 +1,7 @@
 # River nitrate: can cheap measurements tell which samples need a lab test?
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25745454.svg)](https://doi.org/10.5281/zenodo.25745454)
+
 Nitrate in rivers comes mostly from farm fertiliser and sewage, and measuring it needs a laboratory analysis.
 Temperature, pH and dissolved oxygen, on the other hand, can be read on the spot with a cheap field probe.
 This project asks whether those cheap readings, together with where and when a sample was taken, how the land
@@ -213,6 +215,10 @@ tests/                     unit tests (run on every push by GitHub Actions)
 - **Grouped cross-validation**: splitting the data so that all samples of a station (or region) are either all in
   training or all in testing.
 - **Nitrate-N**: nitrate expressed as the weight of its nitrogen; multiply by 4.43 to get mg/L of nitrate.
+
+## How to cite
+
+Gligor, R. (2026). river-water-quality-ml: screening river samples for high nitrate from field probes, land use and rain. Zenodo. https://doi.org/10.5281/zenodo.25745454
 
 ## Licence
 
