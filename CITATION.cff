@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "river-water-quality-ml: screening river samples for high nitrate from field probes, land use and rain"
+authors:
+  - family-names: Gligor
+    given-names: Renata
+version: 1.0.0
+date-released: 2026-12-29
+repository-code: "https://github.com/gligorrenatastefania-cell/river-water-quality-ml"
+license: LicenseRef-All-rights-reserved
+keywords:
+  - water quality
+  - nitrate
+  - machine learning
+  - GRQA
+  - spatial cross-validation

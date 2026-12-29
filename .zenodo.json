@@ -1,0 +1,9 @@
+{
+  "title": "river-water-quality-ml: screening river samples for high nitrate from field probes, land use and rain",
+  "upload_type": "software",
+  "creators": [{"name": "Gligor, Renata"}],
+  "description": "Predicts whether a river sample exceeds 25 mg/L nitrate (EU Nitrates Directive watch level) from cheap field readings, land cover near and upstream of the station, and recent rain, using 537,969 samples from 23,928 stations in GRQA v1.4. Tested on stations and whole regions never seen in training: ROC-AUC 0.92 at new stations and 0.88 in new regions; catching 90% of high samples needs 29% and 38% of samples sent to the laboratory.",
+  "license": "other-closed",
+  "keywords": ["water quality", "nitrate", "machine learning", "GRQA", "spatial cross-validation"],
+  "version": "1.0.0"
+}
